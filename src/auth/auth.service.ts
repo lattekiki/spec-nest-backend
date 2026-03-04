@@ -11,7 +11,7 @@ export class AuthService {
   ) {}
 
   async register(dto: any) {
-    // Hash passwords using bcrypt before saving [cite: 8, 17]
+    // Hash passwords using bcrypt before saving 
     const saltOrRounds = 10;
     const hashedPassword = await bcrypt.hash(dto.password, saltOrRounds);
 
@@ -20,7 +20,7 @@ export class AuthService {
         email: dto.email,
         name: dto.name,
         password: hashedPassword, 
-        role: dto.role || 'user', // Default role for authorization [cite: 20]
+        role: dto.role || 'user', 
       },
     });
   }
@@ -36,7 +36,6 @@ export class AuthService {
     const isMatch = await bcrypt.compare(dto.password, user.password);
     if (!isMatch) throw new UnauthorizedException('Invalid credentials');
 
-    // Issue JWTs on login using @nestjs/jwt [cite: 9, 18]
     const payload = { sub: user.id, email: user.email, role: user.role };
     return {
       access_token: await this.jwtService.signAsync(payload),
