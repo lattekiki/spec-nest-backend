@@ -6,15 +6,18 @@ import { UpdateUserDto } from './dto/update-user.dto';
 @Injectable()
 export class UsersService {
   constructor(private prisma: PrismaService) {}
-
-  create(data: CreateUserDto) {
-    return this.prisma.user.create({ data });
+  async create(data: CreateUserDto) {
+    const user = await this.prisma.user.create({ data });
+    const { password, ...userWithoutPassword } = user;
+    return userWithoutPassword;
   }
 
-  findAll() {
-    return this.prisma.user.findMany();
+  async findAll() {
+    const users = await this.prisma.user.findMany();
+    return users.map(({ password, ...userWithoutPassword }) => userWithoutPassword);
   }
 
+  
   async findOne(id: number) {
     const user = await this.prisma.user.findUnique({
       where: { id },
@@ -24,19 +27,29 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
 
-    return user;
+    const { password, ...userWithoutPassword } = user;
+    return userWithoutPassword;
   }
 
-  async update(id: number, data: UpdateUserDto) {
-    await this.findOne(id);
-    return this.prisma.user.update({
-      where: { id },
-      data,
+  async findByEmail(email: string) {
+    return this.prisma.user.findUnique({
+      where: { email },
     });
   }
 
+  async update(id: number, data: UpdateUserDto) {
+    await this.findOne(id); 
+    const updatedUser = await this.prisma.user.update({
+      where: { id },
+      data,
+    });
+    
+    const { password, ...userWithoutPassword } = updatedUser;
+    return userWithoutPassword;
+  }
+
   async remove(id: number) {
-    await this.findOne(id);
+    await this.findOne(id); 
     return this.prisma.user.delete({
       where: { id },
     });
